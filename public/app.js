@@ -79,7 +79,7 @@ locationInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTime
 typeSelect.addEventListener('change',()=>{currentFilter='';document.querySelectorAll('.chip').forEach(chip=>chip.classList.toggle('active',chip.dataset.filter===typeSelect.value));loadListings();});
 priceSelect.addEventListener('change',loadListings);
 document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(item=>item.classList.remove('active'));chip.classList.add('active');currentFilter=chip.dataset.filter;typeSelect.value='';loadListings();}));
-document.querySelectorAll('[data-category]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();history.replaceState(null,'',link.getAttribute('href'));setCategory(link.dataset.category);document.querySelector('#category-landing').scrollIntoView({behavior:'smooth',block:'start'});}));
+document.querySelectorAll('[data-category]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();closePropertyPage();history.replaceState(null,'','/'+link.getAttribute('href'));setCategory(link.dataset.category);document.querySelector('#category-landing').scrollIntoView({behavior:'smooth',block:'start'});}));
 document.querySelector('#bedrooms-filter').addEventListener('change',event=>{roomFilter=Number(event.target.value);loadListings();});
 document.querySelector('#area-filter').addEventListener('change',event=>{minArea=Number(event.target.value);loadListings();});
 ['#min-price','#max-price','#legal-filter'].forEach(selector=>document.querySelector(selector).addEventListener('change',loadListings));
@@ -90,7 +90,25 @@ document.querySelector('#page-previous').addEventListener('click',()=>{if(page>0
 document.querySelector('#page-next').addEventListener('click',()=>{if((page+1)*pageSize<totalListings){page++;loadListings();document.querySelector('#listings').scrollIntoView({behavior:'smooth'});}});
 document.querySelector('.menu-button').addEventListener('click',()=>{const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('mobile-open');document.querySelector('.menu-button').setAttribute('aria-expanded',String(open));});
 document.querySelector('[name="price"]')?.addEventListener('input',()=>{});
-document.querySelector('#detail-back').addEventListener('click',event=>{event.preventDefault();history.back();});
+document.querySelector('#detail-back').addEventListener('click',event=>{
+  event.preventDefault();
+  if(history.state&&history.state.listingId){history.back();return;}
+  closePropertyPage();
+  history.pushState(null,'','/#listings');
+  document.querySelector('#listings').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link||link.hasAttribute('data-category')||link.id==='detail-back'||!location.pathname.startsWith('/listing/'))return;
+  event.preventDefault();
+  const hash=link.getAttribute('href');
+  closePropertyPage();
+  history.pushState(null,'','/'+hash);
+  let target=null;
+  try{target=document.querySelector(hash);}catch{}
+  (target||document.body).scrollIntoView({behavior:'smooth',block:'start'});
+});
 window.addEventListener('popstate',()=>{const match=location.pathname.match(/^\/listing\/([^/]+)$/);if(match)openListing(decodeURIComponent(match[1]),false);else{closePropertyPage();if(location.hash==='#apartments')setCategory('apartment');else if(location.hash==='#buy-home')setCategory('house');}});
 const initialHash=location.hash==='#apartments'?'apartment':location.hash==='#buy-home'?'house':'all';
 document.querySelectorAll('[data-segment]').forEach(button => {
