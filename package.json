@@ -4,6 +4,7 @@
   "private": true,
   "description": "Website bất động sản mẫu dùng Node.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/auth.test.js"
   }
 }
